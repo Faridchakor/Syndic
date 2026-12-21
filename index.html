@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>سانديك العمارة</title>
+<meta name="claude:search" content="تطبيق لتسيير عمارة (سانديك): تتبع الأشهر غير المؤداة لكل شقة، تسجيل الأداءات واختيار الأشهر المؤداة، المصاريف والمداخيل، إعلانات للسكان، ووصل الأداء للواتساب. واجهة عربية للهاتف. مثل دفتر حسابات الملكية المشتركة.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mu:#6b7684;--pr:#0f766e;--pr2:#e6f4f2;--rd:#b42318;--rd2:#fdecea;--gr:#15803d;--bd:#e3e7ec;--on:#fff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden;max-width:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;max-width:100%}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:6;background:var(--pr);color:var(--on);padding:16px 16px 14px;padding-top:max(16px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:19px}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{padding:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto;flex:1;min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;min-width:0}
+.card h2{margin:0 0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stat{cursor:pointer;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;min-width:0}
+.stat small{color:var(--mu);font-size:12px}
+.stat b{display:block;font-size:20px;margin-top:4px}
+.pos{color:var(--gr)}.neg{color:var(--rd)}
+nav{position:fixed;left:0;right:0;bottom:0;width:100%;background:var(--card);border-top:1px solid var(--bd);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:0;border:0;background:none;color:var(--mu);padding:9px 2px 8px;font:inherit;font-size:11.5px;cursor:pointer}
+nav button span{display:block;font-size:19px}
+nav button.on{color:var(--pr);font-weight:700}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{display:block;width:100%;min-width:0;max-width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+input[type=date],input[type=month]{min-height:46px;text-align:start}
+textarea{min-height:80px}
+.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--pr);color:var(--on);font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--pr2);color:var(--pr)}
+.btn.del{background:var(--rd2);color:var(--rd)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}
+.row>div{min-width:0}
+.row .m{color:var(--mu);font-size:12.5px;margin-top:2px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
+.tag.ok{background:var(--pr2);color:var(--gr)}.tag.no{background:var(--rd2);color:var(--rd)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.empty{color:var(--mu);text-align:center;padding:18px 0;font-size:14px}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:90vh;overflow-y:auto;overflow-x:hidden;border-radius:18px 18px 0 0;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.receipt{border:2px dashed var(--pr);border-radius:12px;padding:16px;line-height:1.9;font-size:15px}
+.receipt h3{text-align:center;margin:0 0 8px;color:var(--pr)}
+.note{font-size:12.5px;color:var(--mu);margin-top:8px;line-height:1.7}
+.months{display:flex;flex-wrap:wrap;gap:6px;max-height:210px;overflow-y:auto;margin:10px 0;padding:2px}
+label.mchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:14px;margin:0;color:var(--tx);cursor:pointer}
+.mchip input{display:inline-block;width:auto;margin:0;padding:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--pr)}
+.paysum{font-weight:700;margin:8px 0}
+.hist{margin-top:14px;border-top:1px solid var(--bd);padding-top:8px}
+.hist h3{font-size:14px;margin:6px 0}
+</style>
+
+<header><h1 id="hb">🏢 سانديك العمارة</h1><p id="hs"></p></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+var KEY='syndic_v1', S, tab='home', qs='', flt='all', payApt=0;
+var AR=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function id(){return ++S.seq}
+function money(n){return Number(n||0).toLocaleString('fr-MA')+' DH'}
+function p2(n){return n<10?'0'+n:''+n}
+function today(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function nowM(){return today().slice(0,7)}
+
+/* ---- months ---- */
+function m2n(m){var p=m.split('-');return (+p[0])*12+(+p[1]-1)}
+function n2m(n){return Math.floor(n/12)+'-'+p2(n%12+1)}
+function prevM(m){return n2m(m2n(m)-1)}
+function nextM(m){return n2m(m2n(m)+1)}
+function mlabel(m){if(!m)return '—';var p=m.split('-');return AR[+p[1]-1]+' '+p[0]}
+function sortM(a){return a.slice().sort()}
+function runText(list){var o=sortM(list);if(!o.length)return '';var runs=[],s=o[0],e=o[0];
+ for(var i=1;i<o.length;i++){if(m2n(o[i])==m2n(e)+1)e=o[i];else{runs.push([s,e]);s=e=o[i]}}runs.push([s,e]);
+ return runs.map(function(r){if(r[0]==r[1])return mlabel(r[0]);var a=r[0].split('-'),b=r[1].split('-');
+  return (a[0]==b[0]?AR[+a[1]-1]:mlabel(r[0]))+' → '+mlabel(r[1])}).join('، ')}
+function nm(n){return n==1?'شهر واحد':n==2?'شهرين':n<=10?n+' أشهر':n+' شهرا'}
+
+/* ---- data ---- */
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(!S)S={building:'عمارة النور',syndic:'',fee:200,start:'2027-01',apts:[],pays:[],exps:[],notes:[],seq:0};
+ norm();migrate();accrue()}
+function norm(){S.apts=S.apts||[];S.pays=S.pays||[];S.exps=S.exps||[];S.notes=S.notes||[];S.fee=+S.fee||200;if(!S.start)S.start='2027-01';
+ var mx=+S.seq||0;[S.apts,S.pays,S.exps,S.notes].forEach(function(L){L.forEach(function(x){if(x.id>mx)mx=x.id})});S.seq=mx}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function apt(i){return S.apts.find(function(a){return a.id==i})}
+function due(a){return (a&&a.fee)||S.fee}
+function bal(a){return a.owed.length*due(a)}
+function anum(a){return parseInt(a.num,10)||0}
+function totalIn(){return S.pays.reduce(function(s,p){return s+p.amount},0)}
+function totalOut(){return S.exps.reduce(function(s,p){return s+p.amount},0)}
+/* old versions stored a lump "open" amount: turn it into a list of months */
+function migrate(){if(!S.acc)S.acc=prevM(S.start);
+ S.apts.forEach(function(a){if(Array.isArray(a.owed))return;
+  var f=due(a),N=Math.ceil((+a.open||0)/f),o=[],m=prevM(S.start);
+  for(var k=0;k<N;k++){o.unshift(m);m=prevM(m)}a.owed=o;
+  S.pays.slice().reverse().filter(function(p){return p.apt==a.id&&!p.months}).forEach(function(p){
+   var k=Math.floor(p.amount/f);p.months=a.owed.splice(0,k)})})}
+/* each new month adds one unpaid month to every apartment */
+function accrue(){var e=nowM(),ch=false;
+ while(m2n(S.acc)<m2n(e)){var m=nextM(S.acc);
+  if(m2n(m)>=m2n(S.start))S.apts.forEach(function(a){if(a.owed.indexOf(m)<0)a.owed.push(m)});
+  S.acc=m;ch=true}
+ if(ch)save()}
+function simOwed(list,N){var o=sortM(list);while(o.length>N)o.shift();
+ while(o.length<N){o.unshift(o.length?prevM(o[0]):S.acc)}return o}
+
+/* ---- shell ---- */
+var TABS=[['home','📊','الرئيسية'],['apts','🏠','الشقق'],['money','💰','المالية'],['notes','📢','إعلانات'],['set','⚙️','إعدادات']];
+function nav(){$('nav').innerHTML=TABS.map(function(t){return '<button class="'+(tab==t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('');
+ $('hb').textContent='🏢 '+S.building;$('hs').textContent=S.syndic?'السانديك: '+S.syndic:'تسيير الملكية المشتركة'}
+function go(t){tab=t;render();window.scrollTo(0,0)}
+function render(){nav();$('app').innerHTML=({home:vHome,apts:vApts,money:vMoney,notes:vNotes,set:vSet})[tab]();if(tab=='apts')drawApts()}
+function open_(h){$('sheet').innerHTML=h;$('modal').classList.add('on')}
+function close_(){$('modal').classList.remove('on')}
+$('modal').addEventListener('click',function(e){if(e.target==this)close_()});
+function confirm_(m){return window.confirm?window.confirm(m):true}
+
+/* ---- HOME ---- */
+function debtors(){return S.apts.map(function(a){return {a:a,b:bal(a)}}).filter(function(x){return x.b>0}).sort(function(x,y){return y.b-x.b})}
+var SK={bnk:'الرصيد في الصندوق',tot:'الديون على السكان',inM:'محصل هاد الشهر',cnt:'شقق عليها دين',inn:'مجموع المداخيل',out:'مجموع المصاريف'};
+function autoStat(){var D=debtors(),cm=nowM();
+ return {bnk:totalIn()-totalOut(),tot:D.reduce(function(s,x){return s+x.b},0),inM:S.pays.filter(function(p){return (p.date||'').slice(0,7)==cm}).reduce(function(s,p){return s+p.amount},0),cnt:D.length,inn:totalIn(),out:totalOut()}}
+function stat(k,A,cls){var ov=S.ov&&S.ov[k]!==undefined&&S.ov[k]!==null&&S.ov[k]!=='',v=ov?+S.ov[k]:A[k];
+ var txt=k=='cnt'?v+' / '+S.apts.length:money(v);
+ return '<div class="stat" onclick="statForm(\''+k+'\')"><small>'+SK[k]+' ✎</small><b class="'+(cls=='x'?(v>=0?'pos':'neg'):cls)+'">'+txt+'</b>'+(ov?'<small style="color:var(--mu)">معدّل يدويا</small>':'')+'</div>'}
+function statForm(k){var A=autoStat(),ov=S.ov&&S.ov[k]!==undefined&&S.ov[k]!==null&&S.ov[k]!=='';
+ open_('<h2>'+SK[k]+'</h2><div class="note">الحساب التلقائي: <b>'+(k=='cnt'?A[k]:money(A[k]))+'</b></div><label>'+(k=='cnt'?'العدد':'المبلغ (DH)')+' — اكتب شحال بغيتي</label><input id="sv" type="number" inputmode="numeric" value="'+(ov?S.ov[k]:A[k])+'"><div class="note">هاد التعديل كيبدل غير هاد الخانة فالصفحة الرئيسية، ما كيمس حتى شقة.</div><div class="actions"><button class="btn" onclick="saveStat(\''+k+'\')">حفظ</button><button class="btn sec" onclick="resetStat(\''+k+'\')">رجوع للتلقائي</button><button class="btn sec" onclick="close_()">إلغاء</button></div>')}
+function saveStat(k){var v=$('sv').value;if(v===''){return}S.ov=S.ov||{};S.ov[k]=+v;save();close_();render()}
+function resetStat(k){if(S.ov)delete S.ov[k];save();close_();render()}
+function vHome(){
+ var D=debtors(),A=autoStat();
+ var h='<div class="grid">'+stat('bnk',A,'x')+stat('tot',A,'neg')+stat('inM',A,'')+stat('cnt',A,'')+stat('inn',A,'pos')+stat('out',A,'neg')+'</div>';
+ h+='<div class="card" style="margin-top:12px"><h2>أكبر الديون</h2>';
+ if(!S.apts.length)h+='<div class="empty">زيد الشقق من تبويب «الشقق» باش تبدا.</div>';
+ else if(!D.length)h+='<div class="empty">✅ ما كاين حتى دين</div>';
+ else{h+=D.slice(0,8).map(function(x){return '<div class="row"><div><b>شقة '+esc(x.a.num)+'</b> — '+esc(x.a.owner)+'<div class="m">'+x.a.owed.length+' أشهر</div></div><span class="tag no">'+money(x.b)+'</span></div>'}).join('');
+  if(D.length>8)h+='<div class="note">و '+(D.length-8)+' شقق أخرى. شوفهم فـ تبويب «الشقق».</div>'}
+ h+='</div>';
+ var n=S.notes[0];
+ if(n)h+='<div class="card"><h2>📢 آخر إعلان</h2><b>'+esc(n.title)+'</b><div class="m" style="color:var(--mu);font-size:13px;margin:4px 0">'+esc(n.date)+'</div><div>'+esc(n.text).replace(/\n/g,'<br>')+'</div></div>';
+ return h}
+
+
+/* ---- THEME ---- */
+var ACC={teal:['الأخضر','#0f766e','#e6f4f2','#2dd4bf','#12302d'],blue:['الأزرق','#1d4ed8','#e8effd','#60a5fa','#14264a'],purple:['البنفسجي','#6d28d9','#f0eafc','#a78bfa','#26194a'],gold:['الذهبي','#a16207','#fbf3e0','#fbbf24','#3a2d10'],rose:['الوردي','#be185d','#fce8f1','#f472b6','#401428']};
+function applyTheme(){var t=S.th||{mode:'auto',c:'teal'},dk=t.mode=='dark'||(t.mode=='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches),a=ACC[t.c]||ACC.teal,r=document.documentElement.style;
+ var v=dk?{'--bg':'#10151b','--card':'#18202a','--tx':'#e8edf2','--mu':'#93a0ae','--pr':a[3],'--pr2':a[4],'--rd':'#f97066','--rd2':'#3a1c1a','--gr':'#4ade80','--bd':'#27323e','--on':'#06201d'}:
+ {'--bg':'#f6f7f9','--card':'#fff','--tx':'#1b2430','--mu':'#6b7684','--pr':a[1],'--pr2':a[2],'--rd':'#b42318','--rd2':'#fdecea','--gr':'#15803d','--bd':'#e3e7ec','--on':'#fff'};
+ for(var k in v)r.setProperty(k,v[k]);
+ var m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.content=v['--pr']}
+function setTh(k,v){S.th=S.th||{mode:'auto',c:'teal'};S.th[k]=v;save();applyTheme();render()}
+function themeCard(){var t=S.th||{mode:'auto',c:'teal'};
+ var md=[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(function(x){return '<button class="btn sm '+(t.mode==x[0]?'':'sec')+'" onclick="setTh(\'mode\',\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
+ var cs=Object.keys(ACC).map(function(k){var on=t.c==k;return '<button onclick="setTh(\'c\',\''+k+'\')" style="border:3px solid '+(on?'var(--tx)':'transparent')+';background:'+ACC[k][1]+';color:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-size:13px">'+ACC[k][0]+'</button>'}).join('');
+ return '<div class="card"><h2>🎨 المظهر</h2><div class="actions" style="margin-top:0">'+md+'</div><div class="actions">'+cs+'</div></div>'}
+
+/* ---- APARTMENTS ---- */
+function vApts(){
+ return '<div class="card"><input id="q" type="search" placeholder="🔍 ابحث بالاسم أو رقم الشقة" value="'+esc(qs)+'" oninput="qs=this.value;drawApts()">'+
+ '<div class="actions"><button class="btn sm '+(flt=='all'?'':'sec')+'" onclick="flt=\'all\';drawApts()">الكل</button><button class="btn sm '+(flt=='debt'?'':'sec')+'" onclick="flt=\'debt\';drawApts()">عليهم دين</button><button class="btn sm '+(flt=='ok'?'':'sec')+'" onclick="flt=\'ok\';drawApts()">خالصين</button></div></div>'+
+ '<div class="card"><h2 id="ah"></h2><div id="alist"></div><div class="actions"><button class="btn" onclick="aptForm()">+ شقة جديدة</button></div></div>'}
+function drawApts(){
+ var q=qs.trim().toLowerCase(),L=S.apts.slice().sort(function(x,y){return anum(x)-anum(y)}).filter(function(a){
+  var b=bal(a);if(flt=='debt'&&b<=0)return false;if(flt=='ok'&&b>0)return false;
+  return !q||String(a.num).toLowerCase().indexOf(q)>-1||String(a.owner).toLowerCase().indexOf(q)>-1});
+ var h='';
+ if(!L.length)h='<div class="empty">'+(S.apts.length?'ما كاين حتى نتيجة.':'ما زال ما كاين حتى شقة.')+'</div>';
+ L.forEach(function(a){var b=bal(a),n=a.owed.length;
+  h+='<div class="row"><div><b>شقة '+esc(a.num)+'</b> — '+esc(a.owner)+'<div class="m">'+(a.phone?esc(a.phone)+' · ':'')+(n?'غير مؤدى: '+nm(n)+' ('+runText(a.owed)+')':'كلشي مؤدى ✅')+'</div></div>'+
+  '<div style="text-align:end"><span class="tag '+(n?'no':'ok')+'">'+(n?'باقي '+money(b):'خالص')+'</span><div class="actions" style="justify-content:flex-end"><button class="btn sm" onclick="payForm('+a.id+')">أداء</button><button class="btn sm sec" onclick="aptForm('+a.id+')">تعديل</button></div></div></div>'});
+ var el=$('alist');if(!el)return;el.innerHTML=h;$('ah').textContent='الشقق ('+L.length+' من '+S.apts.length+')'}
+
+function aptForm(i){var a=i?apt(i):{num:'',owner:'',phone:'',owed:[]};
+ var h='<h2>'+(i?'تعديل الشقة':'شقة جديدة')+'</h2><label>رقم الشقة</label><input id="f1" value="'+esc(a.num)+'"><label>اسم المالك / الساكن</label><input id="f2" value="'+esc(a.owner)+'"><label>الهاتف</label><input id="f3" type="tel" value="'+esc(a.phone)+'">'+
+ '<label>عدد الأشهر غير المؤداة</label><input id="f5" type="number" min="0" inputmode="numeric" value="'+a.owed.length+'" oninput="prevOwed('+(i||0)+')"><div class="note" id="rt"></div>';
+ if(i){var P=S.pays.filter(function(p){return p.apt==i});
+  h+='<div class="hist"><h3>الأداءات ('+P.length+')</h3>';
+  if(!P.length)h+='<div class="note">ما كاين حتى أداء.</div>';
+  P.forEach(function(p){h+='<div class="row"><div>'+money(p.amount)+' — '+esc(p.date)+'<div class="m">'+esc(pdesc(p))+'</div></div><div class="actions" style="margin:0"><button class="btn sm sec" onclick="receipt('+p.id+')">وصل</button><button class="btn sm del" onclick="delPay('+p.id+','+i+')">حذف</button></div></div>'});
+  h+='</div>'}
+ h+='<div class="actions"><button class="btn" onclick="saveApt('+(i||0)+')">حفظ</button>'+(i?'<button class="btn sec" onclick="payForm('+i+')">+ أداء</button><button class="btn del" onclick="delApt('+i+')">حذف الشقة</button>':'')+'<button class="btn sec" onclick="close_()">إلغاء</button></div>';
+ open_(h);prevOwed(i||0)}
+function prevOwed(i){var a=i?apt(i):{owed:[]},N=Math.max(0,parseInt($('f5').value)||0),o=simOwed(a.owed,N);
+ $('rt').textContent=N+' × '+money(due(a))+' = '+money(N*due(a))+(o.length?' — '+runText(o):'')+(i&&N<a.owed.length?' (غادي يتمسحو الأقدم)':'')}
+function saveApt(i){var num=$('f1').value.trim();if(!num){$('f1').focus();return}
+ var N=Math.max(0,parseInt($('f5').value)||0),o={num:num,owner:$('f2').value.trim(),phone:$('f3').value.trim()};
+ if(i){var a=apt(i);Object.assign(a,o);a.owed=simOwed(a.owed,N)}else{o.id=id();o.fee=0;o.open=0;o.owed=simOwed([],N);S.apts.push(o)}
+ save();close_();render()}
+function delApt(i){if(!confirm_('حذف هاد الشقة؟ الأداءات ديالها غادي تبقى.'))return;S.apts=S.apts.filter(function(a){return a.id!=i});save();close_();render()}
+
+/* ---- PAYMENTS ---- */
+function pdesc(p){return p.months&&p.months.length?nm(p.months.length)+' ('+runText(p.months)+')':mlabel(p.month)}
+function payForm(i){var a=apt(i);payApt=i;var o=sortM(a.owed);
+ if(!o.length){open_('<h2>أداء — شقة '+esc(a.num)+'</h2><div class="empty">✅ ما عندها حتى شهر غير مؤدى.</div><div class="actions"><button class="btn sec" onclick="close_()">إغلاق</button></div>');return}
+ var h='<h2>أداء — شقة '+esc(a.num)+'</h2><div class="note" style="margin:0">'+esc(a.owner)+' · غير مؤدى: '+nm(o.length)+' ('+money(bal(a))+')</div>'+
+ '<label>اختار الأشهر اللي كيتخلصو</label><div class="actions" style="margin:0"><button class="btn sm sec" onclick="pickOld(1)">أقدم شهر</button><button class="btn sm sec" onclick="pickOld(3)">أقدم 3</button><button class="btn sm sec" onclick="pickOld(6)">أقدم 6</button><button class="btn sm sec" onclick="pickOld(99999)">الكل</button><button class="btn sm sec" onclick="pickOld(0)">مسح</button></div>'+
+ '<div class="months">'+o.map(function(m){return '<label class="mchip"><input type="checkbox" class="mk" value="'+m+'" onchange="sumPay()"><span>'+mlabel(m)+'</span></label>'}).join('')+'</div>'+
+ '<div class="paysum" id="ps"></div><label>التاريخ</label><input id="p3" type="date" value="'+today()+'">'+
+ '<div class="actions"><button class="btn" onclick="savePay('+i+')">تسجيل وإصدار الوصل</button><button class="btn sec" onclick="close_()">إلغاء</button></div>';
+ open_(h);sumPay()}
+function pickOld(n){var L=document.querySelectorAll('.mk');for(var k=0;k<L.length;k++)L[k].checked=k<n;sumPay()}
+function sumPay(){var a=apt(payApt),n=document.querySelectorAll('.mk:checked').length;
+ $('ps').textContent=n?'المبلغ: '+n+' × '+money(due(a))+' = '+money(n*due(a)):'اختار شهر على الأقل'}
+function savePay(i){var a=apt(i),L=document.querySelectorAll('.mk:checked'),ms=[];
+ for(var k=0;k<L.length;k++)ms.push(L[k].value);
+ if(!ms.length){$('ps').textContent='⚠️ اختار شهر على الأقل';return}
+ var n=id(),p={id:n,apt:i,amount:ms.length*due(a),months:ms,date:$('p3').value||today(),no:n};
+ a.owed=a.owed.filter(function(m){return ms.indexOf(m)<0});
+ p.after=bal(a);p.rem=runText(a.owed);S.pays.unshift(p);save();render();receipt(n)}
+function delPay(pid,back){if(!confirm_('حذف هاد الأداء؟ الأشهر ديالو غادي ترجع غير مؤداة.'))return;
+ var p=S.pays.find(function(x){return x.id==pid});
+ if(p){var a=apt(p.apt);if(a&&p.months)p.months.forEach(function(m){if(a.owed.indexOf(m)<0)a.owed.push(m)});
+  S.pays=S.pays.filter(function(x){return x.id!=pid});save()}
+ render();if(back)aptForm(back);else close_()}
+
+/* ---- RECEIPT ---- */
+function rlines(p){var a=apt(p.apt)||{num:'؟',owner:''},n=p.months?p.months.length:0,L=[];
+ L.push('الشقة: '+a.num+' — '+a.owner);
+ if(n){L.push('عن: '+nm(n)+' ('+runText(p.months)+')');L.push('المبلغ المؤدى: '+money(p.amount)+' = '+n+' × '+money(p.amount/n))}
+ else L.push('المبلغ المؤدى: '+money(p.amount)+(p.month?' (عن '+mlabel(p.month)+')':''));
+ L.push('التاريخ: '+p.date);
+ if(p.after!=null)L.push('الباقي بعد الأداء: '+(p.after>0?money(p.after)+(p.rem?' ('+p.rem+')':''):'لا شيء ✅'));
+ L.push('السانديك: '+(S.syndic||'—'));return L}
+function rtext(p){return ['وصل الأداء رقم '+p.no,S.building].concat(rlines(p)).join('\n')}
+function receipt(pid){var p=S.pays.find(function(x){return x.id==pid});if(!p)return;
+ open_('<div class="receipt"><h3>وصل الأداء رقم '+p.no+'</h3><div>🏢 <b>'+esc(S.building)+'</b></div>'+rlines(p).map(function(l){return '<div>'+esc(l)+'</div>'}).join('')+'</div>'+
+ '<div class="actions"><button class="btn" onclick="copyR('+pid+')">نسخ النص (لواتساب)</button><button class="btn sec" onclick="close_()">إغلاق</button></div><div class="note">يمكنك أخذ لقطة شاشة للوصل أو نسخ نصه وإرساله للساكن.</div><div class="note" id="cm"></div>')}
+function copyR(pid){var p=S.pays.find(function(x){return x.id==pid}),t=rtext(p);
+ try{navigator.clipboard.writeText(t).then(function(){$('cm').textContent='تم النسخ ✅'},function(){$('cm').textContent=t})}catch(e){$('cm').textContent=t}}
+
+/* ---- MONEY ---- */
+function vMoney(){
+ var h='<div class="card"><h2>المداخيل (الأداءات)</h2>';
+ if(!S.pays.length)h+='<div class="empty">ما كاين حتى أداء.</div>';
+ S.pays.slice(0,40).forEach(function(p){var a=apt(p.apt)||{num:'؟',owner:''};
+  h+='<div class="row"><div><b>شقة '+esc(a.num)+'</b> — '+esc(a.owner)+'<div class="m">'+esc(pdesc(p))+'<br>'+esc(p.date)+' · وصل '+p.no+'</div></div><div style="text-align:end"><b class="pos">+'+money(p.amount)+'</b><div class="actions" style="justify-content:flex-end"><button class="btn sm sec" onclick="receipt('+p.id+')">وصل</button><button class="btn sm del" onclick="delPay('+p.id+')">حذف</button></div></div></div>'});
+ h+='</div><div class="card"><h2>المصاريف</h2>';
+ if(!S.exps.length)h+='<div class="empty">ما كاين حتى مصروف.</div>';
+ S.exps.forEach(function(e){h+='<div class="row"><div><b>'+esc(e.label)+'</b><div class="m">'+esc(e.cat)+' · '+esc(e.date)+'</div></div><div style="text-align:end"><b class="neg">−'+money(e.amount)+'</b><div class="actions" style="justify-content:flex-end"><button class="btn sm del" onclick="delExp('+e.id+')">حذف</button></div></div></div>'});
+ h+='<div class="actions"><button class="btn" onclick="expForm()">+ مصروف جديد</button></div></div>';
+ return h}
+function delExp(i){if(!confirm_('حذف هاد المصروف؟'))return;S.exps=S.exps.filter(function(p){return p.id!=i});save();render()}
+function expForm(){open_('<h2>مصروف جديد</h2><label>الوصف</label><input id="e1" placeholder="مثلا: فاتورة الضو ديال الدروج"><label>الصنف</label><select id="e2"><option>الماء</option><option>الكهرباء</option><option>التنظيف</option><option>الحارس</option><option>الصيانة</option><option>المصعد</option><option>أخرى</option></select><label>المبلغ (DH)</label><input id="e3" type="number" min="0" inputmode="numeric"><label>التاريخ</label><input id="e4" type="date" value="'+today()+'"><div class="actions"><button class="btn" onclick="saveExp()">حفظ</button><button class="btn sec" onclick="close_()">إلغاء</button></div>')}
+function saveExp(){var a=+$('e3').value,l=$('e1').value.trim();if(!l||!(a>0)){(l?$('e3'):$('e1')).focus();return}
+ S.exps.unshift({id:id(),label:l,cat:$('e2').value,amount:a,date:$('e4').value||today()});save();close_();render()}
+
+/* ---- NOTES ---- */
+function vNotes(){var h='<div class="card"><h2>الإعلانات للسكان</h2>';
+ if(!S.notes.length)h+='<div class="empty">ما كاين حتى إعلان.</div>';
+ S.notes.forEach(function(n){h+='<div class="row" style="display:block"><b>'+esc(n.title)+'</b> <span class="m" style="color:var(--mu);font-size:12px">'+esc(n.date)+'</span><div style="margin:6px 0">'+esc(n.text).replace(/\n/g,'<br>')+'</div><div class="actions"><button class="btn sm sec" onclick="copyN('+n.id+')">نسخ</button><button class="btn sm del" onclick="delNote('+n.id+')">حذف</button></div></div>'});
+ h+='<div class="actions"><button class="btn" onclick="noteForm()">+ إعلان جديد</button></div><div class="note" id="cn"></div></div>';return h}
+function noteForm(){open_('<h2>إعلان جديد</h2><label>العنوان</label><input id="n1" placeholder="مثلا: اجتماع الجمع العام"><label>النص</label><textarea id="n2"></textarea><div class="actions"><button class="btn" onclick="saveNote()">نشر</button><button class="btn sec" onclick="close_()">إلغاء</button></div>')}
+function saveNote(){var t=$('n1').value.trim();if(!t){$('n1').focus();return}
+ S.notes.unshift({id:id(),title:t,text:$('n2').value.trim(),date:today()});save();close_();render()}
+function delNote(i){if(!confirm_('حذف هاد الإعلان؟'))return;S.notes=S.notes.filter(function(n){return n.id!=i});save();render()}
+function copyN(i){var n=S.notes.find(function(x){return x.id==i}),t='📢 '+S.building+'\n'+n.title+'\n\n'+n.text;
+ try{navigator.clipboard.writeText(t).then(function(){$('cn').textContent='تم النسخ ✅'},function(){$('cn').textContent=t})}catch(e){$('cn').textContent=t}}
+
+/* ---- SETTINGS ---- */
+function vSet(){return themeCard()+'<div class="card"><h2>معلومات العمارة</h2><label>اسم العمارة</label><input id="s1" value="'+esc(S.building)+'"><label>اسم السانديك</label><input id="s2" value="'+esc(S.syndic)+'"><label>الواجب الشهري لكل شقة (DH)</label><input id="s3" type="number" min="0" inputmode="numeric" value="'+S.fee+'"><label>كيبدا احتساب الأشهر الجديدة من شهر</label><input id="s4" type="month" value="'+esc(S.start)+'"><div class="note">كل شهر جديد كيتزاد تلقائيا كشهر غير مؤدى لكل شقة، ابتداء من هاد الشهر.</div><div class="actions"><button class="btn" onclick="saveSet()">حفظ</button></div></div>'+
+ '<div class="card"><h2>نسخة احتياطية</h2><div class="note" style="margin:0 0 8px">البيانات كتبقى فهاد الهاتف/المتصفح فقط. انسخ النسخة الاحتياطية وحفظها (مثلا فواتساب لراسك) من وقت لآخر.</div><div class="actions"><button class="btn sec" onclick="backup()">نسخ البيانات</button><button class="btn sec" onclick="restoreForm()">استرجاع</button></div><textarea id="bk" style="display:none;margin-top:10px"></textarea><div class="actions"><button class="btn" id="bkb" style="display:none" onclick="doRestore()">تأكيد الاسترجاع</button></div><div class="note" id="bm"></div></div>'}
+function saveSet(){S.building=$('s1').value.trim()||'العمارة';S.syndic=$('s2').value.trim();S.fee=+$('s3').value||200;
+ var ns=$('s4').value;
+ if(ns&&ns!==S.start){S.start=ns;
+  if(m2n(ns)>m2n(S.acc)+1)S.acc=prevM(ns);
+  else{for(var n=m2n(ns);n<=m2n(S.acc);n++){var m=n2m(n);S.apts.forEach(function(a){if(a.owed.indexOf(m)<0)a.owed.push(m)})}}
+  accrue()}
+ save();render()}
+function backup(){var t=JSON.stringify(S);$('bk').style.display='block';$('bk').value=t;$('bk').select();
+ try{navigator.clipboard.writeText(t).then(function(){$('bm').textContent='تم النسخ ✅'},function(){$('bm').textContent='حدد النص وانسخه يدويا'})}catch(e){$('bm').textContent='حدد النص وانسخه يدويا'}}
+function restoreForm(){$('bk').style.display='block';$('bk').value='';$('bkb').style.display='inline-block';$('bm').textContent='لصق النسخة الاحتياطية هنا ثم اضغط تأكيد (غادي تعوض البيانات الحالية)'}
+function doRestore(){try{var d=JSON.parse($('bk').value);if(!d||!Array.isArray(d.apts))throw 0;S=d;norm();migrate();accrue();save();render()}catch(e){$('bm').textContent='النص غير صالح'}}
+
+load();applyTheme();save();render();
+</script>
+</body>
+</html>
